@@ -85,6 +85,36 @@ int test_fifo_handles_interleaved_drain_and_refill_cycles() {
     return 0;
 }
 
+int test_fifo_preserves_order_across_large_batch() {
+    FIFO queue;
+    constexpr int batch_size = 256;
+
+    for (int i = 0; i < batch_size; ++i) {
+        queue.push(i, i * 2, i % 7);
+    }
+
+    if (queue.empty() || queue.size() != static_cast<std::size_t>(batch_size)) {
+        return 30;
+    }
+
+    int x = 0, y = 0, c = 0;
+    for (int i = 0; i < batch_size; ++i) {
+        queue.pop(x, y, c);
+        if (x != i || y != i * 2 || c != (i % 7)) {
+            return 31;
+        }
+        if (queue.size() != static_cast<std::size_t>(batch_size - i - 1)) {
+            return 32;
+        }
+    }
+
+    if (!queue.empty() || queue.size() != 0) {
+        return 33;
+    }
+
+    return 0;
+}
+
 } // namespace
 
 int main() {
@@ -94,5 +124,8 @@ int main() {
     if (int rc = test_fifo_clear_empties_queue_and_allows_reuse(); rc != 0) {
         return rc;
     }
-    return test_fifo_handles_interleaved_drain_and_refill_cycles();
+    if (int rc = test_fifo_handles_interleaved_drain_and_refill_cycles(); rc != 0) {
+        return rc;
+    }
+    return test_fifo_preserves_order_across_large_batch();
 }
