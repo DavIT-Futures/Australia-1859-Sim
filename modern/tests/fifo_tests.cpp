@@ -115,6 +115,33 @@ int test_fifo_preserves_order_across_large_batch() {
     return 0;
 }
 
+int test_fifo_handles_single_element_cycles_and_empty_operations() {
+    FIFO queue;
+    queue.clear();
+    if (!queue.empty() || queue.size() != 0) {
+        return 40;
+    }
+
+    int x = -1, y = -2, c = -3;
+    queue.pop(x, y, c);
+    if (x != -1 || y != -2 || c != -3 || !queue.empty() || queue.size() != 0) {
+        return 41;
+    }
+
+    for (int i = 1; i <= 16; ++i) {
+        queue.push(i, -i, i + 10);
+        if (queue.empty() || queue.size() != 1) {
+            return 42;
+        }
+        queue.pop(x, y, c);
+        if (x != i || y != -i || c != i + 10 || !queue.empty() || queue.size() != 0) {
+            return 43;
+        }
+    }
+
+    return 0;
+}
+
 } // namespace
 
 int main() {
@@ -127,5 +154,8 @@ int main() {
     if (int rc = test_fifo_handles_interleaved_drain_and_refill_cycles(); rc != 0) {
         return rc;
     }
-    return test_fifo_preserves_order_across_large_batch();
+    if (int rc = test_fifo_preserves_order_across_large_batch(); rc != 0) {
+        return rc;
+    }
+    return test_fifo_handles_single_element_cycles_and_empty_operations();
 }
