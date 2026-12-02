@@ -1,4 +1,6 @@
 #include "kolejka.h"
+#include "krolik.h"
+#include "Lis.h"
 
 namespace {
 
@@ -142,6 +144,38 @@ int test_fifo_handles_single_element_cycles_and_empty_operations() {
     return 0;
 }
 
+int test_animal_models_initialize_default_biological_parameters() {
+    Krolik rabbit;
+    if (rabbit.x != 0.0f || rabbit.y != 0.0f || rabbit.zoladek != 0.0f) {
+        return 50;
+    }
+    if (rabbit.index != -1 || !rabbit.plec || rabbit.wiek != 0 || rabbit.ciaza != -1) {
+        return 51;
+    }
+    if (rabbit.pamiec_trawy[0] != -1 || rabbit.pamiec_trawy[1] != -1) {
+        return 52;
+    }
+    if (rabbit.pojemnoscZ != 100.0f || rabbit.vk != 0.5f || rabbit.kes != 64.0f || rabbit.metabolizm != 4.0f) {
+        return 53;
+    }
+    if (rabbit.glod != 60.0f || rabbit.starving != 20.0f || rabbit.wielkosc != 1.0f || rabbit.plod != nullptr) {
+        return 54;
+    }
+
+    Lis fox;
+    if (fox.index != -1 || !fox.plec || fox.wiek != 0 || fox.ciaza != -1) {
+        return 55;
+    }
+    if (fox.pojemnoscZ != 2000.0f || fox.vl != 1.0f || fox.metabolizm != 3.0f) {
+        return 56;
+    }
+    if (fox.glod != 1000.0f || fox.wielkosc != 1.0f || fox.plod != nullptr) {
+        return 57;
+    }
+
+    return 0;
+}
+
 } // namespace
 
 int main() {
@@ -157,5 +191,8 @@ int main() {
     if (int rc = test_fifo_preserves_order_across_large_batch(); rc != 0) {
         return rc;
     }
-    return test_fifo_handles_single_element_cycles_and_empty_operations();
+    if (int rc = test_fifo_handles_single_element_cycles_and_empty_operations(); rc != 0) {
+        return rc;
+    }
+    return test_animal_models_initialize_default_biological_parameters();
 }
