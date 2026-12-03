@@ -176,6 +176,36 @@ int test_animal_models_initialize_default_biological_parameters() {
     return 0;
 }
 
+int test_embryo_models_and_pregnancy_link_defaults() {
+    PlodK rabbit_embryo;
+    if (rabbit_embryo.glod != 60.0f || rabbit_embryo.starving != 20.0f || rabbit_embryo.wielkosc != 1.0f) {
+        return 60;
+    }
+
+    PlodL fox_embryo;
+    if (fox_embryo.glod != 1000.0f || fox_embryo.wielkosc != 1.0f) {
+        return 61;
+    }
+
+    Krolik rabbit;
+    rabbit.plec = false;
+    rabbit.ciaza = 30;
+    rabbit.plod = &rabbit_embryo;
+    if (rabbit.plec || rabbit.ciaza != 30 || rabbit.plod != &rabbit_embryo || rabbit.plod->glod != 60.0f) {
+        return 62;
+    }
+
+    Lis fox;
+    fox.plec = false;
+    fox.ciaza = 52;
+    fox.plod = &fox_embryo;
+    if (fox.plec || fox.ciaza != 52 || fox.plod != &fox_embryo || fox.plod->glod != 1000.0f) {
+        return 63;
+    }
+
+    return 0;
+}
+
 } // namespace
 
 int main() {
@@ -194,5 +224,8 @@ int main() {
     if (int rc = test_fifo_handles_single_element_cycles_and_empty_operations(); rc != 0) {
         return rc;
     }
-    return test_animal_models_initialize_default_biological_parameters();
+    if (int rc = test_animal_models_initialize_default_biological_parameters(); rc != 0) {
+        return rc;
+    }
+    return test_embryo_models_and_pregnancy_link_defaults();
 }
