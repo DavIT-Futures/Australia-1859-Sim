@@ -1,6 +1,7 @@
 #include "kolejka.h"
 #include "krolik.h"
 #include "Lis.h"
+#include "Simulation.h"
 
 namespace {
 
@@ -206,6 +207,23 @@ int test_embryo_models_and_pregnancy_link_defaults() {
     return 0;
 }
 
+int test_simulation_grid_bounds_check() {
+    if (!Simulation::isInBounds(0, 0) || !Simulation::isInBounds(Simulation::SZER - 1, Simulation::WYS - 1)) {
+        return 70;
+    }
+    if (Simulation::isInBounds(-1, 0) || Simulation::isInBounds(0, -1)) {
+        return 71;
+    }
+    if (Simulation::isInBounds(Simulation::SZER, 0) || Simulation::isInBounds(0, Simulation::WYS)) {
+        return 72;
+    }
+    if (!Simulation::isInBounds(Simulation::SZER / 2, Simulation::WYS / 2)) {
+        return 73;
+    }
+
+    return 0;
+}
+
 } // namespace
 
 int main() {
@@ -227,5 +245,8 @@ int main() {
     if (int rc = test_animal_models_initialize_default_biological_parameters(); rc != 0) {
         return rc;
     }
-    return test_embryo_models_and_pregnancy_link_defaults();
+    if (int rc = test_embryo_models_and_pregnancy_link_defaults(); rc != 0) {
+        return rc;
+    }
+    return test_simulation_grid_bounds_check();
 }
