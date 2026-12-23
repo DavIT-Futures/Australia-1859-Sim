@@ -224,6 +224,27 @@ int test_simulation_grid_bounds_check() {
     return 0;
 }
 
+int test_simulation_island_stats_and_grid_constants_defaults() {
+    if (Simulation::SZER != 500 || Simulation::WYS != 400 || Simulation::SLONA != 40) {
+        return 80;
+    }
+
+    Simulation::IslandStats stats;
+    if (stats.totalGrass != 0 || stats.maxGrass != 0 || stats.grassPercent != 0.0f) {
+        return 81;
+    }
+    if (stats.landCells != 0 || stats.greenCells != 0) {
+        return 82;
+    }
+
+    Simulation::RGBColor color{ 12, 34, 56 };
+    if (color.r != 12 || color.g != 34 || color.b != 56) {
+        return 83;
+    }
+
+    return 0;
+}
+
 } // namespace
 
 int main() {
@@ -248,5 +269,8 @@ int main() {
     if (int rc = test_embryo_models_and_pregnancy_link_defaults(); rc != 0) {
         return rc;
     }
-    return test_simulation_grid_bounds_check();
+    if (int rc = test_simulation_grid_bounds_check(); rc != 0) {
+        return rc;
+    }
+    return test_simulation_island_stats_and_grid_constants_defaults();
 }
