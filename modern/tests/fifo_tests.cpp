@@ -1,3 +1,4 @@
+#include <type_traits>
 #include "kolejka.h"
 #include "krolik.h"
 #include "Lis.h"
@@ -245,6 +246,24 @@ int test_simulation_island_stats_and_grid_constants_defaults() {
     return 0;
 }
 
+int test_fifo_is_non_copyable_and_zwierze_defaults_hold() {
+    if (std::is_copy_constructible_v<FIFO> || std::is_copy_assignable_v<FIFO>) {
+        return 90;
+    }
+    if (!std::is_base_of_v<Zwierze, Krolik> || !std::is_base_of_v<Zwierze, Lis>) {
+        return 91;
+    }
+
+    Zwierze base_animal;
+    if (base_animal.x != 0.0f || base_animal.y != 0.0f || base_animal.zoladek != 0.0f ||
+        base_animal.status != 0 || base_animal.index != -1 || !base_animal.plec ||
+        base_animal.wiek != 0 || base_animal.ciaza != -1) {
+        return 92;
+    }
+
+    return 0;
+}
+
 } // namespace
 
 int main() {
@@ -272,5 +291,8 @@ int main() {
     if (int rc = test_simulation_grid_bounds_check(); rc != 0) {
         return rc;
     }
-    return test_simulation_island_stats_and_grid_constants_defaults();
+    if (int rc = test_simulation_island_stats_and_grid_constants_defaults(); rc != 0) {
+        return rc;
+    }
+    return test_fifo_is_non_copyable_and_zwierze_defaults_hold();
 }
