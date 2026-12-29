@@ -264,6 +264,37 @@ int test_fifo_is_non_copyable_and_zwierze_defaults_hold() {
     return 0;
 }
 
+int test_fifo_preserves_negative_and_zero_values_across_reordered_cycles() {
+    FIFO queue;
+    queue.push(0, 0, 0);
+    queue.push(-42, 108, -999);
+    queue.push(500, 400, 40);
+
+    int x = -1, y = -1, c = -1;
+    queue.pop(x, y, c);
+    if (x != 0 || y != 0 || c != 0 || queue.size() != 2) {
+        return 100;
+    }
+
+    queue.push(77, -88, 15);
+    queue.pop(x, y, c);
+    if (x != -42 || y != 108 || c != -999 || queue.size() != 2) {
+        return 101;
+    }
+
+    queue.pop(x, y, c);
+    if (x != 500 || y != 400 || c != 40 || queue.size() != 1) {
+        return 102;
+    }
+
+    queue.pop(x, y, c);
+    if (x != 77 || y != -88 || c != 15 || !queue.empty() || queue.size() != 0) {
+        return 103;
+    }
+
+    return 0;
+}
+
 } // namespace
 
 int main() {
@@ -294,5 +325,8 @@ int main() {
     if (int rc = test_simulation_island_stats_and_grid_constants_defaults(); rc != 0) {
         return rc;
     }
-    return test_fifo_is_non_copyable_and_zwierze_defaults_hold();
+    if (int rc = test_fifo_is_non_copyable_and_zwierze_defaults_hold(); rc != 0) {
+        return rc;
+    }
+    return test_fifo_preserves_negative_and_zero_values_across_reordered_cycles();
 }
